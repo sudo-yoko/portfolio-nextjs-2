@@ -1,0 +1,51 @@
+aspect 実装レビューの会話記録
+記録日 2026-11-20
+
+【ユーザーの依頼】
+my-monorepo-1/packages/aspect を確認し、実装に間違いがないかレビューする。
+コードは変更しない。_exclude フォルダは除外し、認証のダミースタブは評価しない。
+
+【レビュー結果】
+以下の aspect 内のパスは my-monorepo-1/packages/aspect からの相対パス。
+
+1. 高 — パッケージ名で import できない
+package.json:6 の main と types が存在しない src/index.ts を指している。
+サーバー用・ブラウザー用の exports もなく、@my/aspect、@my/aspect/server、
+@my/aspect/browser の import はいずれも ERR_MODULE_NOT_FOUND になった。
+
+2. 中 — Next.js の redirect() や notFound() を例外処理が捕捉する
+subject 内でこれらを呼ぶと、Server 用の advice はシステムエラー画面に遷移し、
+Server Action・Route Handler 用の advice は例外を aborted に変換する。
+指定したリダイレクトや 404 が実行されない。
+参照箇所は src/internal/aspects/aspect.error-handling.server.ts:17 と 
+src/internal/aspects/aspect.error-handling.bff.ts:22。
+
+3. 中 — ブラウザーの同期版に渡した async コールバックの失敗を処理できない
+TypeScript の () => void 型には async コールバックも渡せる。
+同期版は subject() の Promise を待たずに終了ログを出すため、後から reject しても catch に入らず、
+onAbort やエラー画面への遷移が実行されない。同期版の onAbort に渡した async 関数の reject も処理されない。
+参照箇所は src/internal/advice.browser.ts:18。
+
+4. 中 — 例外のログ整形が失敗すると、元のエラーへの対応が中断される
+カスタムエラーの extra に循環参照や BigInt が含まれる場合、formatError() 内の JSON.stringify() が例外を投げる。
+ブラウザーと Server ではエラー画面への遷移に到達せず、Server Action と Route Handler では aborted を返せない。
+参照箇所は my-monorepo-1/packages/error/src/internal/error.helper.stringify.ts:99 と 
+src/internal/aspects/aspect.error-handling.bff.ts:46。
+
+5. 中 — Route Handler が受け付ける RESULT の型と、JSON で返せる値の範囲が一致しない
+okData(1n) は型上有効だが Response.json() が失敗し、プレーンテキストの HTTP 500 になる。
+okData(undefined) は HTTP 200 になるが、レスポンスから data が欠落する。両方のシリアライズ挙動を Node.js で確認した。
+参照箇所は src/internal/aspects/aspect.result.route.ts:12。
+
+6. 低 — 直接依存の @my/result と server-only が未宣言
+現在のワークスペースでは解決できているが、@my/aspect の依存宣言だけでは両モジュールが利用可能になることを保証できない。
+参照箇所は package.json:15 と src/internal/advice.route-handler.ts:4。
+
+【検証結果】
+- npm run typecheck --workspace @my/aspect は通過。
+- 既定の Lint は _exclude を対象に含めるため失敗。_exclude と認証スタブを除外して再実行した Lint は通過。
+- Next.js アプリ上での統合動作は未検証。
+- レビュー時にコードの変更は行っていない。
+
+【保存の依頼】
+会話の内容を、aspect/.reviewフォルダに新しいテキストファイルで保存する。コミットはしない。
