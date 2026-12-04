@@ -1,0 +1,48 @@
+my-playwright の環境セットアップ
+
+動作確認環境
+  Ubuntu 24.04.3 LTS、Node.js v24.11.1
+  Playwright 1.65.2、tsx 4.23.15
+
+セットアップ手順
+
+1. リポジトリのルートから my-playwright に移動し、npm 依存関係を入れる。
+
+     cd my-playwright
+     npm ci
+
+   今回追加した tsx は package.json の devDependencies に登録済み。
+   package-lock.json に従って npm ci を実行すれば一緒に入る。
+
+2. 新しい Ubuntu 環境では Chromium 本体と OS 依存ライブラリを入れる。
+
+     npx playwright install --with-deps chromium
+
+   Chromium 本体がインストール済みで、OS 依存ライブラリだけが不足して
+   いる場合は、npx playwright install-deps chromium を実行する。
+   OS パッケージのインストールには管理者権限が必要。
+
+3. 動作を確認する。
+
+     npm run test
+
+   Chromium を起動し、ブラウザーコンテキストとページを作成して終了する。
+   この環境では通常のターミナル相当の環境で終了コード 0 を確認した。
+
+今回の変更とエラー対応
+
+・tsx を開発依存関係に追加した。追加前は npx が実行時に npm レジストリへ
+  取得しに行き、名前解決エラー EAI_AGAIN で止まっていた。
+・package.json の test を node --import tsx src/crawling.ts に変更した。
+  Codex のサンドボックスで tsx CLI が IPC ソケットを作る際の
+  listen EPERM を回避するための変更。
+・Chromium 本体は配置済みだった。libatk-1.0.so.0 などの共有ライブラリが
+  足りず、chromium.launch() で終了していた。Ubuntu パッケージ
+  libatk1.0-0t64 と、Playwright が報告したその他の不足分を入れた。
+・install-deps の apt 更新は、Yarn リポジトリの公開鍵が見つからず
+  NO_PUBKEY 62D54FD4003F6525 で失敗した。この環境では
+  npx playwright install-deps chromium --dry-run で不足分を確認し、
+  取得済みの Ubuntu パッケージ一覧を使って apt-get install で導入した。
+・依存ライブラリ導入後も、Codex の実行サンドボックス内では Chromium
+  の起動が Operation not permitted で拒否された。終了コード 0 の
+  最終確認はサンドボックス外で行った。
