@@ -7,7 +7,7 @@
     "type": "module",
     "main": "index.ts",
     "scripts": {
-        "test": "node --import tsx src/crawling.ts"
+        "crawl": "node --import tsx src/crawler.ts"
     },
     "devDependencies": {
         "@types/node": "^26.6.11",
