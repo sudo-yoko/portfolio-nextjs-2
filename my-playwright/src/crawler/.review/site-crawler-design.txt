@@ -1,0 +1,58 @@
+複数サイト対応に向けたクローラー設計・命名レビュー
+対象ディレクトリ my-playwright/src/crawler
+
+目的
+
+現在のじゃらんのクローリングを維持しながら、別サイトの実装を追加し、
+実行時に対象サイトを選べる構成にする。
+
+初回の設計案
+
+- run.ts は CLI 引数の処理、ブラウザーとページの作成、実行、終了を担当する。
+- main-processor.ts は共通型 MainProcessor、サイト ID の型 CrawlTarget、
+  サイト別実装の登録、選択関数 getMainProcessor() を担当する。
+- サイト固有のナビゲーションやセレクターは jalan/ など各サイトの配下に置く。
+- レジストリを使う場合は、登録済みサイトのキーから CrawlTarget 型を導出し、
+  Object.hasOwn() で CLI 入力を検証できる。
+
+修正後のレビュー
+
+- MainProcessor は execute(page) を持つオブジェクト型になった。
+  run.ts が resolveProcessor() を通して実行する形は、サイト選択を追加しやすい。
+- 確認した差分では、resolveProcessor(args) は常にじゃらんの実装を返し、
+  run.ts は空文字を渡している。サイト選択を実装するときは、引数名を target とし、
+  CLI の第1引数を渡す。対象を省略した場合は jalan を選び、未知の ID は
+  ブラウザー起動前にエラーにする。登録が少ない間は switch で十分。
+- 実行例は npm run crawl -- jalan。npm run crawl は引き続きじゃらんを実行する。
+- run.ts で指定している User-Agent はじゃらんの画面操作に関係する。
+  共通型に contextOptions?: BrowserContextOptions を持たせ、じゃらん側の設定を
+  browser.newContext(crawler.contextOptions) に渡す構成を提案した。
+
+最終的な命名案
+
+- MainProcessor → SiteCrawler
+- main-processor.ts → site-crawler.ts
+- resolveProcessor() → resolveSiteCrawler(target)
+- jalan/jalan-main-processor.ts → jalan/crawl-jalan.ts
+- processJalan() → crawlJalan()
+- execute(page) → crawl(page)。既存の execute(page) を採用しても意味は通る。
+
+SiteCrawler は、1つのサイトのクローリングを担当することが名前から分かる。
+現状の規模では、共通型と選択関数を site-crawler.ts にまとめる。選択処理が
+増えた段階で resolve-site-crawler.ts への分割を検討する。
+
+呼び出し例
+
+    const crawler = resolveSiteCrawler(process.argv[2]);
+    // ブラウザーを起動して page を作成
+    await crawler.crawl(page);
+
+じゃらん側の補足案
+
+- search-hotels.ts の searchHotels() で、processSearchAreaStn() と
+  processImage1() が担当していた検索語の入力と検索の送信をまとめる。
+- hotel-blogs.ts の crawlHotelBlogsOnResultsPage() と iterateHotelDetailLinks() で、
+  検索結果ページから宿の詳細リンクを列挙し、各宿の最新ブログを確認する。
+- results-pagination.ts の goToNextResultsPage(page): Promise<boolean> で、
+  次の結果ページに進めたかを返す。確認時の iterateNextPage() は1度だけ進む。
+  全ページを巡回する場合は、crawlJalan() で最初のページを含めて処理を繰り返す。

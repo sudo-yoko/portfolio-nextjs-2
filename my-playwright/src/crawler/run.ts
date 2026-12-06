@@ -1,6 +1,6 @@
 import { chromium } from 'playwright';
 
-import { main } from './main-processor';
+import { resolveSiteCrawler } from './site-crawler';
 
 await run();
 
@@ -19,8 +19,7 @@ async function run() {
 
         const userAgent = await page.evaluate(() => navigator.userAgent);
         console.log(`### Starting crawling with User-Agent: ${userAgent}`);
-
-        await main(page);
+        await resolveSiteCrawler(process.argv[2]).crawl(page);
     } catch (e) {
         console.error('### エラーのため処理中断しました。', e);
     } finally {

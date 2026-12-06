@@ -4,7 +4,7 @@ import { processDetailPage } from './detail-page-processor';
 import { iterateNextPage } from './next-page-generator';
 import { DOM_CONTENT_LOADED, waitForLocatorVisible, waitUntilPageLoaded } from '../utils';
 
-export async function processJalan(page: Page) {
+export async function crawl(page: Page) {
     await page.goto('https://www.jalan.net/', {
         waitUntil: DOM_CONTENT_LOADED,
     });
