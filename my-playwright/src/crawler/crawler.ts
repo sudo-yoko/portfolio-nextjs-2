@@ -20,11 +20,11 @@ async function run() {
         const userAgent = await page.evaluate(() => navigator.userAgent);
         console.log(`### Starting crawling with User-Agent: ${userAgent}`);
 
-        main(page);
+        await main(page);
     } catch (e) {
         console.error('### エラーのため処理中断しました。', e);
     } finally {
-        browser.close();
+        await browser.close();
         console.log('### Crawling finished.');
     }
 }

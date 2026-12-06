@@ -34,6 +34,7 @@ const eslintConfig = defineConfig([
         'eslint.config.mjs',
         '.prettierrc.cjs',
         'postcss.config.mjs',
+        '**/_bk/**'
     ]),
 
     /**

@@ -1,0 +1,66 @@
+じゃらんクローラーの設計・命名レビュー
+対象: my-playwright/src/crawler
+確認範囲: 静的レビュー。コード変更や実サイトでの巡回は実施していない。
+
+全体設計
+
+単一サイト向けクローラーとして、ブラウザーの起動・終了、検索結果の巡回、
+宿ごとのブログURL取得を分ける。まず実行入口とページ巡回を直し、その責務に
+合わせて名前を付け直す。
+
+優先して直したい点
+
+1. 実行入口と非同期処理
+   package.json:10 の crawl スクリプトは src/crawler.ts を指定しているが、
+   実ファイルは src/crawler/crawler.ts にある。入口のパスを実ファイルに合わせる。
+   crawler.ts:23 の main(page) と :27 の browser.close() を await する。
+   巡回の完了を待ち、finally でブラウザーを閉じる。巡回中の非同期エラーは
+   catch で捕捉し、CLIで捕捉した失敗は終了コードにも反映する。
+
+2. 検索結果のページ巡回
+   jalan/jalan-main-processor.ts:17 が初回ページを処理した後、
+   jalan/next-page-generator.ts:5 の iterateNextPage が一度だけ次へ進むため、
+   現状は最大2ページで終了する。iterateSearchResultPages で初回ページから
+   最終ページまでを列挙し、呼び出し側は一つのループで処理する。
+   各反復で同じ Playwright Page が遷移する点を関数の契約に明記する。
+
+3. 宿ごとのタブ管理と失敗時の継続
+   jalan/detail-page-generator.ts:18 ではタブを開いてから yield するため、
+   途中のエラーは jalan/detail-page-processor.ts:7 のループ本体の
+   catch/finally で処理できない。検索結果から宿のリンクを列挙し、宿ごとの
+   処理で page の popup イベントを待ってタブを開く。開いたタブは同じ処理の
+   finally で await 付きで閉じる。失敗した宿とエラーを記録して次の宿へ進む。
+
+責務の整理
+
+- main-processor.ts は processJalan に別名を付けているだけなので、入口から
+  crawlJalan を直接呼ぶ。検索語「ルートインホテル」は引数で渡し、じゃらん
+  固有のセレクターは jalan/ 内に置く。
+- 宿ごとの取得関数は string | null を返し、URLの出力は入口側に置く。
+  URL取得、ブログなし、操作失敗を区別する。
+- utils.ts の waitUntilPageLoaded が待つのは DOMContentLoaded。
+  検索結果やブログ一覧の描画完了に合わせて、必要な領域が表示されるのを
+  待ってからリンクの有無を判定する。
+
+ファイル名と関数名の提案
+
+- crawler.ts / run → cli.ts / runCrawler
+  コマンド入口とブラウザーの管理を担う。
+- main-processor.ts / main → ファイルと別名を削除
+  入口から crawlJalan を直接呼ぶ。
+- jalan-main-processor.ts / processJalan → crawl-jalan.ts / crawlJalan
+  じゃらんの巡回全体を実行する。
+- processSearchAreaStn ＋ processImage1 → searchAccommodations(page, keyword)
+  キーワード入力から検索結果の表示までを一つの操作として扱う。
+- next-page-generator.ts / iterateNextPage
+  → search-result-pages.ts / iterateSearchResultPages
+  初回を含む検索結果ページを順に巡る。
+- detail-page-generator.ts / iterateDetailPage
+  → accommodation-links.ts / iterateAccommodationLinks
+  タブを開く責務を宿ごとの処理へ移し、検索結果から宿のリンクを列挙する。
+- detail-page-processor.ts / processDetailPage
+  → accommodation-blog.ts / findLatestBlogPostUrl
+  宿1件を対象に記事のURLを返す。先頭リンクが最新記事であると確認できる
+  までは findFirstBlogPostUrl が実装に即している。
+- utils.ts / waitUntilPageLoaded → page-waits.ts / waitForDomContentLoaded
+  共通の待機処理を残す場合は、実際に待つ条件を名前に含める。

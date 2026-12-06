@@ -7,12 +7,18 @@
     "type": "module",
     "main": "index.ts",
     "scripts": {
-        "crawl": "node --import tsx src/crawler.ts"
+        "crawl": "node --import tsx src/crawler.ts",
+        "lint": "eslint"
     },
     "devDependencies": {
         "@types/node": "^26.6.11",
+        "eslint": "^10.16.0",
+        "eslint-config-prettier": "^10.1.9",
+        "eslint-plugin-promise": "^7.3.0",
+        "eslint-plugin-tsdoc": "^0.5.4",
         "playwright": "^1.65.2",
         "tsx": "^4.23.15",
-        "typescript": "^7.0.2"
+        "typescript": "~6.0.0",
+        "typescript-eslint": "^8.74.0"
     }
 }

@@ -24,10 +24,10 @@ export async function processDetailPage(page: Page) {
             await waitUntilPageLoaded(newPage);
             console.log('[最新のブログ]', `'${newPage.url()}',`);
         } catch (e) {
-            console.error('失敗。次を続行');
+            console.error('失敗。次を続行', e);
         } finally {
             if (!newPage.isClosed()) {
-                newPage.close();
+                await newPage.close();
                 console.log('タブを閉じました。');
             }
         }
