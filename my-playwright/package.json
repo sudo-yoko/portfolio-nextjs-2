@@ -7,7 +7,7 @@
     "type": "module",
     "main": "index.ts",
     "scripts": {
-        "crawl": "node --import tsx src/crawler.ts",
+        "crawl": "node --import tsx src/crawler/run.ts",
         "lint": "eslint"
     },
     "devDependencies": {
