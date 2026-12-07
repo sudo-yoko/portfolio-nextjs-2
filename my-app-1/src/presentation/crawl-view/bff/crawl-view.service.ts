@@ -78,6 +78,8 @@ export async function execute(): Promise<CrawlViewResult> {
         'https://www.jalan.net/yad384536/blog/entry0006779638.html?screenId=UWW3001&dateUndecided=1&minPrice=0&maxPrice=999999&rootCd=7701&callbackHistFlg=1&distCd=01&smlCd=160605&',
     ];
 
+    console.log(targets.sort());
+
     const urlArr: Url[] = [];
     for (const target of targets) {
         const { result } = await ogs({
