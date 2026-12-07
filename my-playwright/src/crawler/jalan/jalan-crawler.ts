@@ -2,31 +2,25 @@ import { Page } from 'playwright';
 
 import {
     iterateAllResultPages,
-    iterateDetailPageLink,
-    iterateNextPages,
+    iterateDetailPageLinks,
     processHotelDetails,
     searchHotels,
-} from './jalan-crawler.steps';
+} from '@/crawler/jalan/jalan-crawler.steps';
+import { logger } from '@/crawler/logger';
 
 export async function crawlJalan(page: Page) {
     // ルートインホテルの一覧を表示する
     await searchHotels(page);
-
-    // for await (const link of iterateDetailPageLink(page)) {
-    //     await processHotelDetails(link, page);
-    // }
-    // for await (const nextPage of iterateNextPages(page)) {
-    //     for await (const link of iterateDetailPageLink(nextPage)) {
-    //         await processHotelDetails(link, nextPage);
-    //     }
-    // }
-
     // 検索結果のすべてのページを列挙する
     for await (const targetPage of iterateAllResultPages(page)) {
         // ページ内のすべての宿リンクを列挙する
-        for await (const link of iterateDetailPageLink(targetPage)) {
-            // 各宿を処理する
-            await processHotelDetails(link, targetPage);
+        for await (const link of iterateDetailPageLinks(targetPage)) {
+            try {
+                // 宿ごとの処理
+                await processHotelDetails(link, page);
+            } catch (e) {
+                logger.error('失敗。次を続行', e);
+            }
         }
     }
 }
