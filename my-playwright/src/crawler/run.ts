@@ -19,6 +19,7 @@ async function run() {
 
         const userAgent = await page.evaluate(() => navigator.userAgent);
         console.log(`### Starting crawling with User-Agent: ${userAgent}`);
+
         await resolveSiteCrawler(process.argv[2]).crawl(page);
     } catch (e) {
         console.error('### エラーのため処理中断しました。', e);
@@ -27,15 +28,3 @@ async function run() {
         console.log('### Crawling finished.');
     }
 }
-
-// async function processNext(page: Page) {
-//     console.log('次へボタンを押す');
-//     const next = page.locator('a.next');
-//     if ((await next.count()) === 0) {
-//         return { exit: true };
-//     }
-//     await next.click();
-//     await waitUntilPageLoaded(page);
-//     console.log('[3]', page.url());
-//     return { exit: false };
-// }
