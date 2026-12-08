@@ -6,6 +6,10 @@ import { resolveSiteCrawler } from '@/crawler/site-crawler';
 await run();
 
 async function run() {
+    // 引数チェック
+    const args = process.argv.slice(2);
+    console.log('受け取った引数:', args);
+
     const browser = await chromium.launch({
         headless: true,
         args: ['--disable-dev-shm-usage'],

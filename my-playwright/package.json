@@ -7,7 +7,8 @@
     "type": "module",
     "main": "index.ts",
     "scripts": {
-        "crawl": "node --import tsx src/crawler/run.ts",
+        "crawl:jalan": "node --import tsx src/crawler/run.ts jalan",
+        "crawl:jalan:debug": "node --import tsx src/crawler/run.ts jalan debug",
         "lint": "eslint"
     },
     "devDependencies": {
