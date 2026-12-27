@@ -38,7 +38,7 @@
         "@my/env": "*",
         "@my/error": "*",
         "@my/logger": "*",
-        "axios": "^1.21.0",
+        "axios": "^1.22.0",
         "client-only": "^0.0.1",
         "server-only": "^0.0.1"
     },
