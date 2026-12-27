@@ -1,11 +1,14 @@
 import 'server-only';
 
 import { parse } from 'node-html-parser';
+import { setTimeout as sleep } from 'node:timers/promises';
 
 import logger from '@/presentation/_system/logging/logger.s';
 import { Scrape } from '@/presentation/crawl-view/bff/scrape.adapter';
 
 export const byNode: Scrape = async (target) => {
+    // リクエスト間隔の調整
+    await sleep(5000);
     const response = await fetch(target);
     if (!response.ok) {
         logger.error('失敗');
@@ -17,18 +20,19 @@ export const byNode: Scrape = async (target) => {
         };
     }
     const root = parse(await response.text());
-
-    const results = ['og:title', 'og:image', 'og:site_name'].map((target) => {
-        const el = root.querySelector(`meta[property="${target}"]`);
-        const content = el?.getAttribute('content')?.trim();
-        return content || '';
-    });
+    const [title, image, siteName] = await Promise.all(
+        ['og:title', 'og:image', 'og:site_name'].map(async (meta) => {
+            const el = root.querySelector(`meta[property="${meta}"]`);
+            const content = el?.getAttribute('content')?.trim();
+            return content || '';
+        }),
+    );
 
     const baseUrl = response.url || target;
     return {
         url: target,
-        title: results[0],
-        imageUrl: results[1] ? new URL(results[1], baseUrl).toString() : "",
-        siteName: results[2],
+        title,
+        imageUrl: image ? new URL(image, baseUrl).toString() : '',
+        siteName,
     };
 };

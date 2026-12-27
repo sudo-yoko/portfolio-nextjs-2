@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { useEffect, useState } from 'react';
 
 import { isOkData } from '@/presentation/_system/result/result.helpers';
@@ -30,19 +31,19 @@ export function CrawlViewer() {
                         rel="noopener noreferrer"
                         className="flex flex-col overflow-hidden rounded-lg border border-gray-200 bg-white shadow-xs transition hover:shadow-md"
                     >
-                        {item.imageUrl ? (
-                            <div className="bg-gray-100">
-                                <img
+                        <div className="relative flex h-72 w-96 max-w-full items-center justify-center overflow-hidden rounded bg-gray-100">
+                            {item.imageUrl ? (
+                                <Image
                                     src={item.imageUrl}
                                     alt=""
-                                    className="bg-muted block h-24 w-40 shrink-0 rounded object-cover"
+                                    fill
+                                    sizes="(max-width: 640px) 100vw, 384px"
+                                    className="object-cover"
                                 />
-                            </div>
-                        ) : (
-                            <div className="flex aspect-video w-full items-center justify-center bg-gray-100 text-xs text-gray-500">
-                                No Image
-                            </div>
-                        )}
+                            ) : (
+                                <span className="text-xs text-gray-500">No Image</span>
+                            )}
+                        </div>
 
                         <div className="flex flex-1 flex-col gap-1.5 p-3">
                             {item.title && (
