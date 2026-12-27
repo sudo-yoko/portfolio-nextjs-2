@@ -1,10 +1,9 @@
 import 'server-only';
 
-import ogs from 'open-graph-scraper';
-
 import logger from '@/presentation/_system/logging/logger.s';
 import { okData } from '@/presentation/_system/result/result.factories';
-import { CrawlViewResult, Url } from '@/presentation/crawl-view/models/crawl-view.types';
+import { scrape } from '@/presentation/crawl-view/bff/scrape.adapter';
+import { CrawlViewResult, LinkPreview } from '@/presentation/crawl-view/models/crawl-view.types';
 
 const logPrefix = 'crawl-view.service.ts: ';
 
@@ -79,17 +78,9 @@ export async function execute(): Promise<CrawlViewResult> {
 
     console.log(targets.sort());
 
-    const urlArr: Url[] = [];
+    const urlArr: LinkPreview[] = [];
     for (const target of targets) {
-        const { result } = await ogs({
-            url: target,
-        });
-        const url = {
-            url: target,
-            title: result.ogTitle,
-            imageUrl: result.ogImage?.[0]?.url,
-            siteName: result.ogSiteName,
-        };
+        const url = await scrape(target);
         urlArr.push(url);
     }
     logger.info(logPrefix + `urls=${JSON.stringify(urlArr, null, 2)}`);

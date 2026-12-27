@@ -4,10 +4,10 @@ import { useEffect, useState } from 'react';
 
 import { isOkData } from '@/presentation/_system/result/result.helpers';
 import { send } from '@/presentation/crawl-view/bff/crawl-view.client';
-import { Url } from '@/presentation/crawl-view/models/crawl-view.types';
+import { LinkPreview } from '@/presentation/crawl-view/models/crawl-view.types';
 
 export function CrawlViewer() {
-    const [items, setItems] = useState<Url[]>([]);
+    const [items, setItems] = useState<LinkPreview[]>([]);
 
     useEffect(() => {
         void _();

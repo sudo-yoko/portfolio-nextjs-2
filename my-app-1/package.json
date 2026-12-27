@@ -22,8 +22,8 @@
     "@heroicons/react": "^2.2.0",
     "@sinclair/typebox": "^0.34.52",
     "axios": "^1.22.0",
+    "link-preview-js": "^6.0.2",
     "next": "^16.4.5",
-    "open-graph-scraper": "^6.13.0",
     "react": "^19.2.5",
     "react-dom": "^19.2.5",
     "source-map-support": "^0.5.21",
@@ -64,8 +64,6 @@
   },
   "overrides": {
     "minimatch@>=7 <11.0.8": "^11.0.8",
-    "brace-expansion@1": "^1.1.21",
-    "css-what@6": "^8.1.0",
-    "parse5@7": "^8.1.1"
+    "brace-expansion@1": "^1.1.21"
   }
 }
