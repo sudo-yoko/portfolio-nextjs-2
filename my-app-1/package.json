@@ -24,6 +24,7 @@
     "axios": "^1.22.0",
     "link-preview-js": "^6.0.2",
     "next": "^16.4.5",
+    "node-html-parser": "^9.0.23",
     "react": "^19.2.5",
     "react-dom": "^19.2.5",
     "source-map-support": "^0.5.21",

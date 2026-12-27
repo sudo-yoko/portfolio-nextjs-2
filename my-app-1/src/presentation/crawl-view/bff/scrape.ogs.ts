@@ -13,14 +13,14 @@
 //      * 3. og:title、og:image、og:site_name を抽出
 //      * 4. OGPが存在しない場合のフォールバック処理
 //      */
-//     const { result } = await ogs({
-//         url: target,
-//     });
-//     const url: LinkPreview = {
-//         url: target,
-//         title: result.ogTitle,
-//         imageUrl: result.ogImage?.[0]?.url,
-//         siteName: result.ogSiteName,
-//     };
-//     return url;
+// const { result } = await ogs({
+//     url: target,
+// });
+// const url: LinkPreview = {
+//     url: target,
+//     title: result.ogTitle,
+//     imageUrl: result.ogImage?.[0]?.url,
+//     siteName: result.ogSiteName,
+// };
+// return url;
 // };

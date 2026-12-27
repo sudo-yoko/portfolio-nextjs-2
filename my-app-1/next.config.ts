@@ -5,6 +5,20 @@ const nextConfig: NextConfig = {
         serverMinification: false,
         turbopackMinify: false,
     },
+    images: {
+        remotePatterns: [
+            {
+                protocol: 'https',
+                hostname: 'www.jalan.net',
+                pathname: '/**',
+            },
+            {
+                protocol: 'http',
+                hostname: 'www.jalan.net',
+                pathname: '/**',
+            },
+        ],
+    },
 };
 
 export default nextConfig;

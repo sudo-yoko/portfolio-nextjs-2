@@ -32,7 +32,11 @@ export function CrawlViewer() {
                     >
                         {item.imageUrl ? (
                             <div className="bg-gray-100">
-                                <img src={item.imageUrl} alt="" className="" />
+                                <img
+                                    src={item.imageUrl}
+                                    alt=""
+                                    className="bg-muted block h-24 w-40 shrink-0 rounded object-cover"
+                                />
                             </div>
                         ) : (
                             <div className="flex aspect-video w-full items-center justify-center bg-gray-100 text-xs text-gray-500">
