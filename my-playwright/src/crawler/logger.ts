@@ -4,7 +4,7 @@ export type Logger = {
     debug: (...data: Parameters<typeof console.debug>) => void;
 };
 
-export function createLogger(debug: boolean) {
+export function createLogger(props: { debug: boolean }) {
     return {
         log: (...data: Parameters<typeof console.log>) => {
             console.log(...data);
@@ -13,11 +13,11 @@ export function createLogger(debug: boolean) {
             console.error(...data);
         },
         debug: (...data: Parameters<typeof console.debug>) => {
-            if (debug) {
+            if (props.debug) {
                 console.debug(...data);
             }
         },
     };
 }
 
-export const logger: Logger = createLogger(false);
+export const logger: Logger = createLogger({ debug: false });
