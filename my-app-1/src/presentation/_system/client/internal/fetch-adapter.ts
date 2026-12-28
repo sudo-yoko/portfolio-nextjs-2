@@ -52,7 +52,7 @@ export const fetchClient = (): Client => ({
             // ステータスコードの検証
             //
             if (!validateStatus(result.status)) {
-                throw invalidStatusError({ status: result.status, body: result.rawBody }); // TODO: ボディは100文字くらいでカットする?
+                throw invalidStatusError({ status: result.status, body: result.rawBody.slice(0, 100) }); // TODO: ボディは100文字くらいでカットする?
             }
             return result;
         } catch (error) {

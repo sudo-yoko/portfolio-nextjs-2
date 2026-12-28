@@ -19,7 +19,11 @@ export const byNode: Scrape = async (target) => {
             siteName: '',
         };
     }
-    const root = parse(await response.text());
+    const buffer = await response.arrayBuffer();
+    const decoder = new TextDecoder('shift-jis');
+    const html = decoder.decode(buffer);
+    // logger.info('response text = ' + text);
+    const root = parse(html);
     const [title, image, siteName] = await Promise.all(
         ['og:title', 'og:image', 'og:site_name'].map(async (meta) => {
             const el = root.querySelector(`meta[property="${meta}"]`);
